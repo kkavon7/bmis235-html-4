@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock Test · ACT 261 Exam 4 Prep</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>Timed mock test</h1>
+    <p class="lead">Like the real thing: mixed topics, a timer, and no answers until you turn it in. Your score gets saved every time so you can see if you're actually improving.</p>
+
+    <div id="startBox" class="card">
+      <p><b>15 questions</b> · 6 taxes, 6 financial planning, 3 careers in accounting · <b>30 minutes</b></p>
+      <p>Have scratch paper and a calculator ready. Notes closed.</p>
+      <button id="start" class="red">Start the test</button>
+      <div id="history"></div>
+    </div>
+
+    <div id="testBox" hidden>
+      <div class="sticky"><div id="progress"></div><div class="timer" id="timer">30:00</div></div>
+      <div id="qs"></div>
+      <button id="submit" class="red">Turn it in</button>
+    </div>
+
+    <div id="resultBox" hidden></div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/bank.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    header("mock.html");
+    const MINUTES = 30, MIX = { "Taxes": 6, "Financial planning": 6, "Careers in accounting": 3 };
+    let qs = [], handles = [], timerId = null, endAt = 0, startedAt = 0;
+
+    function drawHistory() {
+      const h = store.get("mockHistory", []);
+      if (!h.length) { document.getElementById("history").innerHTML = ""; return; }
+      document.getElementById("history").innerHTML = `<h2>Your past scores</h2><table class="hist"><tr><th>Date</th><th>Score</th><th>Taxes</th><th>Fin. planning</th><th>Careers</th><th>Time</th></tr>` +
+        h.slice().reverse().map(r => `<tr><td>${new Date(r.date).toLocaleDateString()}</td><td><b>${r.pct}%</b></td><td>${r.by["Taxes"] ?? "-"}%</td><td>${r.by["Financial planning"] ?? "-"}%</td><td>${r.by["Careers in accounting"] ?? "-"}%</td><td>${r.mins} min</td></tr>`).join("") + `</table>`;
+    }
+
+    function build() {
+      qs = [];
+      for (const [topic, n] of Object.entries(MIX)) {
+        // spread across problem types so it's not 6 of the same thing
+        const types = R.shuffle(TOPICS[topic]);
+        const seenMc = new Set();
+        for (let i = 0; i < n; i++) {
+          let q, tries = 0;
+          do { q = makeQ(types[i % types.length]); tries++; } while (q.kind === "mc" && seenMc.has(q.prompt) && tries < 20);
+          seenMc.add(q.prompt); qs.push(q);
+        }
+      }
+      qs = R.shuffle(qs);
+      const box = document.getElementById("qs"); box.innerHTML = ""; handles = [];
+      qs.forEach((q, i) => {
+        const c = document.createElement("div"); c.className = "card";
+        box.appendChild(c);
+        handles.push(renderQ(c, q, null, { feedback: false }));
+        c.insertAdjacentHTML("afterbegin", `<div class="qlabel" style="float:right">Q${i + 1}</div>`);
+        c.querySelector(".qlabel:not([style])").remove(); // hide problem-type hint during the test
+      });
+    }
+
+    function tick() {
+      const left = Math.max(0, endAt - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+      document.getElementById("timer").textContent = `${m}:${String(s).padStart(2, "0")}`;
+      const done = handles.filter(h => { const v = h.read(); return v != null && v !== ""; }).length;
+      document.getElementById("progress").textContent = `${done} of ${qs.length} answered`;
+      if (left <= 0) finish(true);
+    }
+
+    function finish(timeUp) {
+      clearInterval(timerId);
+      const by = {}, tot = {}; let right = 0;
+      const review = qs.map((q, i) => {
+        const val = handles[i].read();
+        const res = (val == null || val === "") ? { correct: false, trap: null, blank: true } : checkAnswer(q, val);
+        tot[q.topic] = (tot[q.topic] || 0) + 1;
+        if (res.correct) { right++; by[q.topic] = (by[q.topic] || 0) + 1; } else weak.miss(q.type);
+        return { q, val, res };
+      });
+      const pct = Math.round(right / qs.length * 100), byPct = {};
+      for (const t in tot) byPct[t] = Math.round((by[t] || 0) / tot[t] * 100);
+      const mins = Math.round((Date.now() - startedAt) / 60000);
+      const h = store.get("mockHistory", []); h.push({ date: Date.now(), pct, by: byPct, mins }); store.set("mockHistory", h);
+
+      document.getElementById("testBox").hidden = true;
+      const out = document.getElementById("resultBox"); out.hidden = false;
+      out.innerHTML = `<div class="card"><h2 style="margin-top:0">${timeUp ? "Time's up. " : ""}You scored ${right}/${qs.length} (${pct}%)</h2>` +
+        Object.keys(tot).map(t => `<p style="margin:10px 0 4px">${t}: <b>${by[t] || 0}/${tot[t]}</b></p><div class="bar"><div style="width:${byPct[t]}%"></div></div>`).join("") +
+        `<p style="margin-top:18px">Everything you missed was added to your <a href="drill.html">mistake drill</a>.</p>
+        <div class="answer-row"><a href="drill.html"><button class="red">Drill my misses</button></a> <button class="ghost" onclick="location.reload()">Take another test</button></div></div>
+        <h2>Review</h2>` +
+        review.map(({ q, val, res }, i) => `<div class="card"><div class="qlabel">Q${i + 1} · ${q.topic} · ${q.label}</div><div class="qprompt">${q.prompt}</div>` +
+          (res.blank ? `<div class="fb bad"><b>Left blank.</b> Answer: <b>${esc(fmtAnswer(q))}</b><ol class="steps">${q.steps.map(s => `<li>${s}</li>`).join("")}</ol></div>` : feedbackHTML(q, res, val)) + `</div>`).join("");
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById("start").onclick = () => {
+      build();
+      document.getElementById("startBox").hidden = true;
+      document.getElementById("testBox").hidden = false;
+      startedAt = Date.now(); endAt = startedAt + MINUTES * 60000;
+      tick(); timerId = setInterval(tick, 1000);
+    };
+    document.getElementById("submit").onclick = () => {
+      const blanks = handles.filter(h => { const v = h.read(); return v == null || v === ""; }).length;
+      if (blanks) {
+        const btn = document.getElementById("submit");
+        if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = `${blanks} blank, click again to turn it in anyway`; return; }
+      }
+      finish(false);
+    };
+    drawHistory();
+  </script>
+</body>
+</html>

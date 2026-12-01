@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Problems · ACT 261 Exam 4 Prep</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>Practice problems</h1>
+    <p class="lead">Every problem gets new numbers, so you can't just memorize the answer. Work it out on paper first, then type your answer.</p>
+
+    <div class="pills" id="topics"></div>
+    <div class="stats" id="stats"></div>
+
+    <div class="card" id="q"></div>
+    <div class="answer-row"><button id="next" class="red">New problem →</button></div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/bank.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    header("practice.html");
+    let topic = null, right = 0, tried = 0, streak = 0;
+    const topics = [null, ...Object.keys(TOPICS)];
+    function drawTopics() {
+      document.getElementById("topics").innerHTML = topics.map(t =>
+        `<button class="${t === topic ? "on" : ""}" data-t="${t || ""}">${t || "Mixed"}</button>`).join("");
+      document.querySelectorAll("#topics button").forEach(b => b.onclick = () => { topic = b.dataset.t || null; drawTopics(); next(); });
+    }
+    function drawStats() {
+      document.getElementById("stats").innerHTML =
+        `<div><b>${right}/${tried}</b>right this session</div><div><b>${streak}</b>in a row</div><div><b>${Object.keys(weak.all()).length}</b>weak spots saved</div>`;
+    }
+    function next() {
+      const q = randomQ(topic);
+      renderQ(document.getElementById("q"), q, res => {
+        tried++;
+        if (res.correct) { right++; streak++; } else { streak = 0; weak.miss(q.type); }
+        drawStats();
+      });
+    }
+    document.getElementById("next").onclick = next;
+    drawTopics(); drawStats(); next();
+  </script>
+</body>
+</html>

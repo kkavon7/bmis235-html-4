@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mistake Drill · ACT 261 Exam 4 Prep</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>Mistake drill</h1>
+    <p class="lead">Every problem you miss in Practice or the Mock test lands here. When you miss one, it tells you the exact mistake you made, then keeps giving you that same kind of problem until you get <b>2 in a row</b>.</p>
+
+    <div class="card" id="list"></div>
+
+    <div id="drillArea" hidden>
+      <div class="sticky"><div><b id="drillName"></b></div><div id="drillStreak"></div></div>
+      <div class="card" id="q"></div>
+      <div class="answer-row"><button id="again" class="red" hidden>Another one like it →</button> <button id="stop" class="ghost">Back to list</button></div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/bank.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    header("drill.html");
+    let type = null, inRow = 0;
+    const list = document.getElementById("list"), area = document.getElementById("drillArea"), again = document.getElementById("again");
+
+    function drawList() {
+      const w = weak.all(), keys = weak.top();
+      let html = "";
+      if (keys.length) {
+        html += `<h2 style="margin-top:0">Your weak spots</h2><ul class="weak-list">` +
+          keys.map(k => `<li><b>${TYPE_LABELS[k]}</b> · missed ${w[k].misses}× <button class="ghost" data-k="${k}" style="padding:4px 12px;margin-left:8px">Drill it</button></li>`).join("") +
+          `</ul><button id="worst" class="red">Start with my worst one</button>`;
+      } else {
+        html += `<h2 style="margin-top:0">No weak spots saved yet</h2><p>Do some <a href="practice.html">practice problems</a> or a <a href="mock.html">mock test</a> first, anything you miss shows up here. Or pick a problem type to drill now:</p>`;
+      }
+      html += `<details ${keys.length ? "" : "open"}><summary style="margin-top:14px;cursor:pointer">Drill any problem type</summary><div class="pills">` +
+        Object.keys(ALL_GENS).map(k => `<button data-k="${k}">${TYPE_LABELS[k]}</button>`).join("") + `</div></details>`;
+      list.innerHTML = html;
+      list.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => start(b.dataset.k));
+      const worst = document.getElementById("worst"); if (worst) worst.onclick = () => start(keys[0]);
+    }
+
+    function start(k) {
+      type = k; inRow = 0;
+      list.hidden = true; area.hidden = false;
+      document.getElementById("drillName").textContent = "Drilling: " + TYPE_LABELS[k];
+      ask();
+    }
+    function drawStreak() {
+      document.getElementById("drillStreak").innerHTML = `In a row: <b>${inRow}</b> / 2`;
+    }
+    function ask() {
+      again.hidden = true; drawStreak();
+      const q = makeQ(type);
+      renderQ(document.getElementById("q"), q, res => {
+        if (res.correct) {
+          inRow++;
+          if (inRow >= 2) {
+            weak.clear(type);
+            const left = weak.top();
+            document.getElementById("q").insertAdjacentHTML("beforeend",
+              `<div class="fb good" style="margin-top:10px"><b>2 in a row, you've got this one.</b> Removed from your weak spots.${left.length ? ` Next up: <b>${TYPE_LABELS[left[0]]}</b>.` : " No weak spots left!"}</div>`);
+            again.textContent = left.length ? "Next weak spot →" : "Back to list";
+            again.onclick = () => left.length ? start(left[0]) : stop();
+            again.hidden = false; drawStreak(); return;
+          }
+        } else {
+          inRow = 0; weak.miss(type);
+        }
+        drawStreak();
+        again.textContent = "Another one like it →"; again.onclick = ask; again.hidden = false;
+      });
+    }
+    function stop() { area.hidden = true; list.hidden = false; drawList(); }
+    document.getElementById("stop").onclick = stop;
+    drawList();
+  </script>
+</body>
+</html>
