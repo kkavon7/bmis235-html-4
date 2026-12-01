@@ -1,15 +1,5 @@
-# BMIS 235 · HTML-3 · Links + CSS: Your Own Site
+# HTML-4: ACT 261 Exam Prep
+**By:** Kyle Kavon (kkavon)
+**Path:** Path 2 · Full build
 
-**Name:** Kyle Kavon
-**GU username:** kkavon
-
-My live page: https://kkavon7.github.io/bmis235-html-3/
-
-Instructions: https://gu-27.github.io/html-module/html-3.html
-
-## What's in this folder
-
-- `index.html` — your home page (keep this name)
-- `page1.html`, `page2.html`, `page3.html` — rename these to your own page names
-- `styles.css` — your brand: one file that styles every page linked to it
-- `img/` — your menu images (replace these with the ones you make in Excel)
+Study tools for ACT 261 Exam 4 (personal financial planning, individual income taxes, careers in accounting).
