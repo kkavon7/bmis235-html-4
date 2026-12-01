@@ -360,3 +360,23 @@ function fmtAnswer(q) {
 }
 
 if (typeof module !== "undefined") module.exports = { makeQ, randomQ, checkAnswer, taxOn, TOPICS, ALL_GENS, fmtAnswer, parseNum };
+
+// The big idea behind each problem type, shown when you get one wrong.
+const KEY_IDEAS = {
+  agi: "AGI = gross income (only things that are actually taxable, so no gifts) minus adjustments like traditional IRA contributions and student loan interest. Deductions come AFTER AGI.",
+  taxableIncome: "Taxable income = AGI minus the BIGGER of the standard deduction or your itemized total. One or the other, never both.",
+  taxLiability: "Think of the brackets as buckets. Fill the 10% bucket first, then the 12% bucket, and so on. Each rate only touches the dollars sitting in its own bucket.",
+  effectiveRate: "Marginal rate = the rate on your last dollar (your top bracket). Average rate = total tax ÷ taxable income. The average rate is always lower than the marginal rate.",
+  marginalRate: "Marginal rate = the rate on your last dollar (your top bracket). Average rate = total tax ÷ taxable income. The average rate is always lower than the marginal rate.",
+  refund: "Order of operations: tax before credits, minus credits = what you actually owe, then compare to what was withheld. Withheld more than you owe = refund.",
+  deductionVsCredit: "A deduction saves (amount × your marginal rate). A credit saves the full amount, dollar for dollar.",
+  fica: "Employee FICA = 7.65% of wages (6.2% Social Security + 1.45% Medicare). The employer pays another 7.65% on top, which is where 15.3% comes from.",
+  netWorth: "Net worth = what you own minus what you owe, at one moment in time. Monthly bills like rent are expenses, not debts.",
+  cashFlow: "Cash flow = money in minus money out for the period. Debt payments count as money out. Positive = surplus.",
+  emergencyFund: "Emergency fund = monthly expenses × number of months.",
+  liquidity: "Liquidity ratio = liquid assets ÷ monthly expenses. It tells you how many months you could cover with cash.",
+  debtRatio: "Debt payments ratio = monthly debt payments ÷ monthly TAKE-HOME pay. Under about 20% is the usual guideline.",
+  savingsRatio: "Savings ratio = amount saved ÷ take-home pay.",
+  futureValue: "Compound interest: FV = PV × (1 + r)^years. You earn interest on your interest, so it grows faster than rate × years.",
+  ruleOf72: "Years to double ≈ 72 ÷ interest rate."
+};

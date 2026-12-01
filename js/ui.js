@@ -70,5 +70,7 @@ function feedbackHTML(q, res, val) {
   if (res.correct) return `<div class="fb good"><b>Correct.</b> ${esc(fmtAnswer(q))}<details><summary>See the steps</summary>${steps}</details></div>`;
   return `<div class="fb bad"><b>Not quite.</b> You said ${esc(val)}, answer is <b>${esc(fmtAnswer(q))}</b>.
     ${res.trap ? `<div class="trap"><b>Here's what probably happened:</b> ${esc(res.trap)}</div>` : ""}
-    <div style="color:var(--ink);margin-top:8px"><b>How to do it:</b></div>${steps}</div>`;
+    ${KEY_IDEAS[q.type] ? `<div class="trap" style="border-left-color:var(--navy)"><b>The big idea:</b> ${esc(KEY_IDEAS[q.type])}</div>` : ""}
+    <div style="color:var(--ink);margin-top:8px"><b>How to do it, step by step:</b></div>${steps}
+    <div style="color:var(--ink);margin-top:8px;font-size:14px">Try it again on paper before you hit the next problem.</div></div>`;
 }
