@@ -1,7 +1,8 @@
 # HTML-4: ACT 261 Exam 4 Prep
 **By:** Kyle Kavon (kkavon)
 **Path:** Path 2 · Full build
-**Live site:** (Cloudflare link goes here)
+**Live site:** https://bmis235-html-4-af5.pages.dev
+**Repo:** https://github.com/kkavon7/bmis235-html-4
 
 Study tools for ACT 261 Exam 4: personal financial planning, individual income taxes, and careers in accounting.
 
